@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>秒杀系统测试页面</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+        h2 {
+            color: #555;
+            margin-bottom: 20px;
+            font-size: 18px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+        input[type="number"],
+        input[type="text"] {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #555;
+        }
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+        .btn-success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(56, 239, 125, 0.4);
+        }
+        .result {
+            margin-top: 20px;
+            padding: 16px;
+            border-radius: 8px;
+            display: none;
+        }
+        .result.success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+            display: block;
+        }
+        .result.error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+            display: block;
+        }
+        .result.loading {
+            background: #fff3cd;
+            border: 1px solid #ffeeba;
+            color: #856404;
+            display: block;
+        }
+        .section {
+            margin-bottom: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>🎯 秒杀系统测试</h1>
+            
+            <div class="section">
+                <h2>📦 初始化库存</h2>
+                <div class="form-group">
+                    <label>活动ID</label>
+                    <input type="number" id="initActivityId" placeholder="请输入活动ID" value="1">
+                </div>
+                <button class="btn btn-success" onclick="initStock()">初始化库存</button>
+                <div id="initResult" class="result"></div>
+            </div>
+
+            <div class="section">
+                <h2>⚡ 发起秒杀</h2>
+                <div class="form-group">
+                    <label>活动ID</label>
+                    <input type="number" id="activityId" placeholder="请输入活动ID" value="1">
+                </div>
+                <div class="form-group">
+                    <label>用户ID</label>
+                    <input type="number" id="userId" placeholder="请输入用户ID" value="1001">
+                </div>
+                <button class="btn btn-primary" onclick="seckill()">立即秒杀</button>
+                <div id="seckillResult" class="result"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api/seckill';
+
+        async function initStock() {
+            const activityId = document.getElementById('initActivityId').value;
+            const resultDiv = document.getElementById('initResult');
+            
+            if (!activityId) {
+                showResult(resultDiv, '请输入活动ID', 'error');
+                return;
+            }
+
+            showResult(resultDiv, '正在初始化...', 'loading');
+
+            try {
+                const response = await fetch(`${API_BASE}/init/${activityId}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                const data = await response.json();
+                
+                if (data.code === 200) {
+                    showResult(resultDiv, `✅ ${data.data}`, 'success');
+                } else {
+                    showResult(resultDiv, `❌ ${data.message || '初始化失败'}`, 'error');
+                }
+            } catch (error) {
+                showResult(resultDiv, `❌ 请求失败: ${error.message}`, 'error');
+            }
+        }
+
+        async function seckill() {
+            const activityId = document.getElementById('activityId').value;
+            const userId = document.getElementById('userId').value;
+            const resultDiv = document.getElementById('seckillResult');
+            
+            if (!activityId || !userId) {
+                showResult(resultDiv, '请输入活动ID和用户ID', 'error');
+                return;
+            }
+
+            showResult(resultDiv, '正在秒杀...', 'loading');
+
+            try {
+                const response = await fetch(`${API_BASE}/start`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        activityId: parseInt(activityId),
+                        userId: parseInt(userId)
+                    })
+                });
+                const data = await response.json();
+                
+                if (data.code === 200) {
+                    showResult(resultDiv, `✅ ${data.data}`, 'success');
+                } else {
+                    showResult(resultDiv, `❌ ${data.message || data.data}`, 'error');
+                }
+            } catch (error) {
+                showResult(resultDiv, `❌ 请求失败: ${error.message}`, 'error');
+            }
+        }
+
+        function showResult(element, message, type) {
+            element.className = `result ${type}`;
+            element.textContent = message;
+        }
+    </script>
+</body>
+</html>

@@ -12,9 +12,7 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 @RocketMQMessageListener(
     topic = "seckill-order-topic",
-    consumerGroup = "seckill-consumer-group",
-    consumeThreadMin = 10,
-    consumeThreadMax = 50
+    consumerGroup = "seckill-consumer-group"
 )
 public class SeckillMessageConsumer implements RocketMQListener<SeckillMessage> {
 

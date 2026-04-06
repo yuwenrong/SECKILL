@@ -46,33 +46,33 @@ public class RedisConfig {
     public DefaultRedisScript<Long> seckillScript() {
         DefaultRedisScript<Long> script = new DefaultRedisScript<>();
         script.setScriptText(
-            "local stockKey = KEYS[1] .. ':stock:' .. ARGV[1] " ..
-            "local userKey = KEYS[1] .. ':user:' .. ARGV[1] " ..
-            "local activityKey = KEYS[1] .. ':activity:' .. ARGV[1] " ..
-            "local userId = ARGV[2] " ..
-            "local activityId = ARGV[1] " ..
-            " " ..
-            "local activity = redis.call('HMGET', activityKey, 'status', 'startTime', 'endTime') " ..
-            "if not activity[1] then " ..
-            "    return -1 " ..
-            "end " ..
-            " " ..
-            "local status = tonumber(activity[1]) " ..
-            "if status ~= 1 then " ..
-            "    return -2 " ..
-            "end " ..
-            " " ..
-            "if redis.call('SISMEMBER', userKey, userId) == 1 then " ..
-            "    return -3 " ..
-            "end " ..
-            " " ..
-            "local stock = tonumber(redis.call('GET', stockKey)) " ..
-            "if stock <= 0 then " ..
-            "    return 0 " ..
-            "end " ..
-            " " ..
-            "redis.call('DECR', stockKey) " ..
-            "redis.call('SADD', userKey, userId) " ..
+            "local stockKey = KEYS[1] .. ':stock:' .. ARGV[1] " +
+            "local userKey = KEYS[1] .. ':user:' .. ARGV[1] " +
+            "local activityKey = KEYS[1] .. ':activity:' .. ARGV[1] " +
+            "local userId = ARGV[2] " +
+            "local activityId = ARGV[1] " +
+            " " +
+            "local activity = redis.call('HMGET', activityKey, 'status', 'startTime', 'endTime') " +
+            "if not activity[1] then " +
+            "    return -1 " +
+            "end " +
+            " " +
+            "local status = tonumber(activity[1]) " +
+            "if status ~= 1 then " +
+            "    return -2 " +
+            "end " +
+            " " +
+            "if redis.call('SISMEMBER', userKey, userId) == 1 then " +
+            "    return -3 " +
+            "end " +
+            " " +
+            "local stock = tonumber(redis.call('GET', stockKey)) " +
+            "if stock <= 0 then " +
+            "    return 0 " +
+            "end " +
+            " " +
+            "redis.call('DECR', stockKey) " +
+            "redis.call('SADD', userKey, userId) " +
             "return 1"
         );
         script.setResultType(Long.class);

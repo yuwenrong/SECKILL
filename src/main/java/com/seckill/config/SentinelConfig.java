@@ -1,29 +1,11 @@
 package com.seckill.config;
 
-import com.alibaba.csp.sentinel.adapter.spring.webmvc.callback.BlockExceptionHandler;
-import com.alibaba.csp.sentinel.slots.block.BlockException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.seckill.dto.SeckillResult;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration
 public class SentinelConfig {
-
-    @Bean
-    public BlockExceptionHandler blockExceptionHandler() {
-        return new BlockExceptionHandler() {
-            private final ObjectMapper objectMapper = new ObjectMapper();
-
-            @Override
-            public void handle(HttpServletRequest request, HttpServletResponse response, BlockException e) throws Exception {
-                response.setStatus(429);
-                response.setContentType("application/json;charset=UTF-8");
-                SeckillResult<Object> result = SeckillResult.error(429, "请求过于频繁，请稍后再试");
-                response.getWriter().write(objectMapper.writeValueAsString(result));
-            }
-        };
-    }
+    // Sentinel 配置
+    // BlockExceptionHandler 在 sentinel-spring-webmvc-adapter 1.8.8 中仍使用 javax.servlet
+    // 与 Spring Boot 3 (使用 jakarta.servlet) 不兼容，暂时注释
+    // 如需限流功能，可考虑升级到支持 Jakarta EE 的版本或使用其他限流方案
 }

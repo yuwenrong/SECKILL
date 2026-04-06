@@ -2,6 +2,8 @@ package com.seckill.mq;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.rocketmq.client.producer.SendCallback;
+import org.apache.rocketmq.client.producer.SendResult;
 import org.apache.rocketmq.spring.core.RocketMQTemplate;
 import org.springframework.stereotype.Component;
 
@@ -19,9 +21,9 @@ public class SeckillMessageProducer {
      */
     public void sendOrderMessage(SeckillMessage message) {
         try {
-            rocketMQTemplate.asyncSend(TOPIC, message, new org.apache.rocketmq.spring.core.SendCallback() {
+            rocketMQTemplate.asyncSend(TOPIC, message, new SendCallback() {
                 @Override
-                public void onSuccess(org.apache.rocketmq.client.producer.SendResult sendResult) {
+                public void onSuccess(SendResult sendResult) {
                     log.info("消息发送成功, messageId:{}, activityId:{}, userId:{}",
                         sendResult.getMsgId(), message.getActivityId(), message.getUserId());
                 }
@@ -42,9 +44,9 @@ public class SeckillMessageProducer {
      */
     public void sendDelayMessage(SeckillMessage message, long delayLevel) {
         try {
-            rocketMQTemplate.asyncSend(TOPIC, message, new org.apache.rocketmq.spring.core.SendCallback() {
+            rocketMQTemplate.asyncSend(TOPIC, message, new SendCallback() {
                 @Override
-                public void onSuccess(org.apache.rocketmq.client.producer.SendResult sendResult) {
+                public void onSuccess(SendResult sendResult) {
                     log.info("延迟消息发送成功, messageId:{}", sendResult.getMsgId());
                 }
 
